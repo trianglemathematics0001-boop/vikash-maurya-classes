@@ -59,3 +59,26 @@
 .board-bihar summary::marker {
   content: "";
 }
+.board-up summary h3,
+.board-cbse summary h3,
+.board-bihar summary h3 {
+  display: inline-block;
+}
+
+.board-up summary::before,
+.board-cbse summary::before,
+.board-bihar summary::before {
+  content: none !important;
+}
+
+.board-up summary::-webkit-details-marker,
+.board-cbse summary::-webkit-details-marker,
+.board-bihar summary::-webkit-details-marker {
+  display: none !important;
+}
+
+.board-up summary,
+.board-cbse summary,
+.board-bihar summary {
+  list-style: none !important;
+}
