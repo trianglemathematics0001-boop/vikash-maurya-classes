@@ -29,11 +29,19 @@
 }
 /* Board logos */
 .board-logo {
-width: 65px;
-height: 65px;
+.board-logo {
+  width: 110px;
+  height: 110px;
   object-fit: contain;
   display: block;
-  margin: 0 auto 8px;
+  margin: 0 auto 12px;
+}
+
+.board-up summary,
+.board-cbse summary,
+.board-bihar summary {
+  text-align: center;
+  padding: 20px;
 }
 
 .board-up summary,
