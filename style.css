@@ -30,8 +30,8 @@
 /* Board logos */
 .board-logo {
 .board-logo {
-  width: 110px;
-  height: 110px;
+  width: 80px;
+  height: 80px;
   object-fit: contain;
   display: block;
   margin: 0 auto 12px;
