@@ -27,4 +27,18 @@
   padding: 12px;
   cursor: pointer;
 }
+/* Board logos */
+.board-logo {
+  width: 55px;
+  height: 55px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto 8px;
+}
 
+.board-up summary,
+.board-cbse summary,
+.board-bihar summary {
+  text-align: center;
+  padding: 15px;
+}
