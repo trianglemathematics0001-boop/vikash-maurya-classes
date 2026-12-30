@@ -42,3 +42,20 @@
   text-align: center;
   padding: 15px;
 }
+/* Remove default board arrow */
+.board-up summary,
+.board-cbse summary,
+.board-bihar summary {
+  list-style: none;
+}
+
+.board-up summary::-webkit-details-marker,
+.board-cbse summary::-webkit-details-marker {
+  display: none;
+}
+
+.board-up summary::marker,
+.board-cbse summary::marker,
+.board-bihar summary::marker {
+  content: "";
+}
