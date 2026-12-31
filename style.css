@@ -90,3 +90,42 @@
 .board-bihar summary {
   list-style: none !important;
 }
+/* Class 10 Board PYQ Design */
+
+#class10-pyq .board-up {
+  background: #FCE4EC;
+  border: 1px solid #F4B8CC;
+}
+
+#class10-pyq .board-cbse {
+  background: #E2F3E8;
+  border: 1px solid #B7DFC3;
+}
+
+#class10-pyq .board-bihar {
+  background: #FFF4CC;
+  border: 1px solid #F0D98B;
+}
+
+#class10-pyq .board-logo {
+  width: 75px;
+  height: 75px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto 10px;
+}
+
+#class10-pyq summary {
+  text-align: center;
+  list-style: none;
+  cursor: pointer;
+  padding: 15px;
+}
+
+#class10-pyq summary::-webkit-details-marker {
+  display: none;
+}
+
+#class10-pyq summary::marker {
+  content: "";
+}
