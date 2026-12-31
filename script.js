@@ -144,3 +144,25 @@ if (loginForm) {
     }
   });
 }
+const forgotPasswordButton = document.getElementById('forgot-password');
+
+if (forgotPasswordButton) {
+  forgotPasswordButton.addEventListener('click', async () => {
+    const email = document.getElementById('login-email').value.trim();
+
+    if (!email) {
+      showMessage('Please enter your email address first.');
+      return;
+    }
+
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+      redirectTo: 'https://trianglemathematics0001-boop.github.io/vikash-maurya-classes/'
+    });
+
+    if (error) {
+      showMessage(error.message);
+    } else {
+      showMessage('Password reset link has been sent. Please check your email.');
+    }
+  });
+}
