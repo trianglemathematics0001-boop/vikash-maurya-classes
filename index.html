@@ -479,6 +479,72 @@
 
   </div>
 </section>
+
+<section class="section" id="student-auth">
+  <h2>Student Registration & Login</h2>
+  <p>Vikash Maurya Classes में अपना अकाउंट बनाएँ।</p>
+
+  <div class="course-card">
+    <h3 id="auth-title">Student Registration</h3>
+
+    <form id="signup-form">
+      <input
+        type="text"
+        id="student-name"
+        placeholder="Student Full Name"
+        required
+      >
+
+      <input
+        type="email"
+        id="student-email"
+        placeholder="Email Address"
+        required
+      >
+
+      <input
+        type="password"
+        id="student-password"
+        placeholder="Create Password"
+        minlength="6"
+        required
+      >
+
+      <button type="submit" class="btn primary">
+        Create Account
+      </button>
+    </form>
+
+    <form id="login-form" hidden>
+      <input
+        type="email"
+        id="login-email"
+        placeholder="Email Address"
+        required
+      >
+
+      <input
+        type="password"
+        id="login-password"
+        placeholder="Password"
+        required
+      >
+
+      <button type="submit" class="btn primary">
+        Login
+      </button>
+    </form>
+
+    <p id="auth-message"></p>
+
+    <p>
+      <span id="auth-switch-text">Already registered?</span>
+      <button type="button" id="auth-switch">
+        Login Here
+      </button>
+    </p>
+  </div>
+</section>
 </main>
 <footer><a class="brand footer-brand" href="#home"><span class="brand-mark">✦</span><span>VIKASH MAURYA CLASSES<small>ONLINE LEARNING PLATFORM</small></span></a><span>© <span id="year"></span> Vikash Maurya Classes. All rights reserved.</span><a href="#home">Back to top ↑</a></footer>
 <script src="script.js"></script>
