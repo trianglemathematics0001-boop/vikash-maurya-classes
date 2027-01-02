@@ -42,14 +42,6 @@
   text-align: center;
   padding: 15px;
 }
-}
-
-.board-up summary,
-.board-cbse summary,
-.board-bihar summary {
-  text-align: center;
-  padding: 15px;
-}
 /* Remove default board arrow */
 .board-up summary,
 .board-cbse summary,
@@ -58,7 +50,8 @@
 }
 
 .board-up summary::-webkit-details-marker,
-.board-cbse summary::-webkit-details-marker {
+.board-cbse summary::-webkit-details-marker,
+.board-bihar summary::-webkit-details-marker {
   display: none;
 }
 
