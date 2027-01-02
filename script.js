@@ -107,6 +107,13 @@ if (signupForm) {
   });
 }
 
+const loginButton = document.getElementById('login-submit');
+
+if (loginButton && loginForm) {
+  loginButton.addEventListener('click', () => {
+    loginForm.requestSubmit();
+  });
+}
 if (loginForm) {
   loginForm.addEventListener('submit', async (event) => {
     event.preventDefault();
