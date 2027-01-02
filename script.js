@@ -131,19 +131,111 @@ if (loginForm) {
 
       if (profileError) throw profileError;
 
-      if (!profile) {
-        showMessage('Account found, but profile is not ready. Please contact the institute.');
-      } else if (profile.payment_status === 'paid') {
-        showMessage('Login successful. Payment verified.');
-      } else {
-        showMessage('Login successful, but ₹49 payment is pending. Please complete payment for course access.');
-      }
+     if (!profile) {
+  payNowButton.style.display = 'none';
+  showMessage('Account found, but profile is not ready. Please contact the institute.');
+
+} else if (profile.payment_status === 'paid') {
+  payNowButton.style.display = 'none';
+  showMessage('Login successful. Payment verified. Your course access is active.');
+
+} else {
+  payNowButton.style.display = 'inline-block';
+  showMessage('Login successful, but ₹49 payment is pending. Please complete payment for course access.');
+}
 
     } catch (error) {
       showMessage(error.message);
     }
   });
 }
+
+const authMessage = document.querySelector('#auth-message');
+
+const payNowButton = document.getElementById('pay-now');
+
+let loginMode = false;
+
+if (payNowButton) {
+  payNowButton.addEventListener('click', async () => {
+    payNowButton.disabled = true;
+    showMessage('Creating secure payment order...');
+
+    try {
+      const { data: order, error: orderError } =
+        await supabaseClient.functions.invoke('verify-payment', {
+          body: { action: 'create-order' }
+        });
+
+      if (orderError) throw orderError;
+      if (!order?.order_id) {
+        throw new Error(order?.error || 'Payment order could not be created.');
+      }
+
+      if (!window.Razorpay) {
+        throw new Error('Razorpay Checkout could not be loaded. Please refresh the page.');
+      }
+
+      const options = {
+        key: order.key_id,
+        amount: order.amount,
+        currency: order.currency,
+        name: 'Vikash Maurya Classes',
+        description: 'Student Registration Fee',
+        order_id: order.order_id,
+
+        handler: async function (response) {
+          showMessage('Verifying your payment...');
+
+          const { data, error } =
+            await supabaseClient.functions.invoke('verify-payment', {
+              body: {
+                action: 'verify-payment',
+                order_id: response.razorpay_order_id,
+                payment_id: response.razorpay_payment_id,
+                signature: response.razorpay_signature
+              }
+            });
+
+          if (error) {
+            showMessage('Payment verification failed. Please contact the institute.');
+            return;
+          }
+
+          if (data?.success) {
+            showMessage('Payment successful! Your course access is activated.');
+            payNowButton.style.display = 'none';
+          } else {
+            showMessage(data?.error || 'Payment verification failed.');
+          }
+        },
+
+        modal: {
+          ondismiss: function () {
+            showMessage('Payment cancelled. You can try again.');
+            payNowButton.disabled = false;
+          }
+        },
+
+        theme: { color: '#2563eb' }
+      };
+
+      const razorpay = new Razorpay(options);
+
+      razorpay.on('payment.failed', function (response) {
+        showMessage(response.error.description || 'Payment failed. Please try again.');
+        payNowButton.disabled = false;
+      });
+
+      razorpay.open();
+
+    } catch (error) {
+      showMessage(error.message || 'Unable to start payment.');
+      payNowButton.disabled = false;
+    }
+  });
+}
+
 const forgotPasswordButton = document.getElementById('forgot-password');
 
 if (forgotPasswordButton) {
