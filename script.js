@@ -166,3 +166,71 @@ if (forgotPasswordButton) {
     }
   });
 }
+
+// Password Recovery Handler
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (event === 'PASSWORD_RECOVERY') {
+    const resetForm = document.getElementById('reset-password-form');
+
+    if (resetForm) {
+      resetForm.hidden = false;
+    }
+
+    if (signupForm) signupForm.hidden = true;
+    if (loginForm) loginForm.hidden = true;
+
+    if (authTitle) {
+      authTitle.textContent = 'Create New Password';
+    }
+
+    showMessage('Please enter your new password.');
+  }
+});
+
+// Update New Password
+const resetPasswordForm =
+  document.getElementById('reset-password-form');
+
+if (resetPasswordForm) {
+  resetPasswordForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const newPassword =
+      document.getElementById('new-password').value;
+
+    const confirmPassword =
+      document.getElementById('confirm-password').value;
+
+    if (newPassword.length < 6) {
+      showMessage('Password must be at least 6 characters.');
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      showMessage('Passwords do not match.');
+      return;
+    }
+
+    showMessage('Updating password...');
+
+    try {
+      const { error } = await supabaseClient.auth.updateUser({
+        password: newPassword
+      });
+
+      if (error) throw error;
+
+      resetPasswordForm.hidden = true;
+      showMessage('Password updated successfully. Please login.');
+
+      if (authTitle) {
+        authTitle.textContent = 'Student Login';
+      }
+
+      if (loginForm) loginForm.hidden = false;
+
+    } catch (error) {
+      showMessage(error.message);
+    }
+  });
+}
