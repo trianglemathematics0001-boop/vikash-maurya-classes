@@ -1,4 +1,3 @@
-
 const menuButton = document.querySelector('.menu-toggle');
 const nav = document.querySelector('#nav');
 
@@ -19,19 +18,18 @@ if (menuButton && nav) {
 const year = document.querySelector('#year');
 if (year) year.textContent = new Date().getFullYear();
 
-// Supabase connection
 const supabaseClient = window.supabase.createClient(
   'https://ilbcwxzxdzkeahhvnuql.supabase.co',
   'sb_publishable_kZWC53Z-MkgC-YhbpsFCUw_vOwj4ZrT'
 );
 
-// Registration and Login
 const signupForm = document.querySelector('#signup-form');
 const loginForm = document.querySelector('#login-form');
 const authSwitch = document.querySelector('#auth-switch');
 const authTitle = document.querySelector('#auth-title');
 const switchText = document.querySelector('#auth-switch-text');
 const authMessage = document.querySelector('#auth-message');
+const payNowButton = document.getElementById('pay-now');
 
 let loginMode = false;
 
@@ -78,9 +76,7 @@ if (signupForm) {
       const { data, error } = await supabaseClient.auth.signUp({
         email,
         password,
-        options: {
-          data: { full_name: fullName }
-        }
+        options: { data: { full_name: fullName } }
       });
 
       if (error) throw error;
@@ -100,7 +96,6 @@ if (signupForm) {
       showMessage(
         'Account created. Please verify your email if asked. Payment of ₹49 is required for course access.'
       );
-
     } catch (error) {
       showMessage(error.message);
     }
@@ -131,30 +126,24 @@ if (loginForm) {
 
       if (profileError) throw profileError;
 
-     if (!profile) {
-  payNowButton.style.display = 'none';
-  showMessage('Account found, but profile is not ready. Please contact the institute.');
-
-} else if (profile.payment_status === 'paid') {
-  payNowButton.style.display = 'none';
-  showMessage('Login successful. Payment verified. Your course access is active.');
-
-} else {
-  payNowButton.style.display = 'inline-block';
-  showMessage('Login successful, but ₹49 payment is pending. Please complete payment for course access.');
-}
-
+      if (!profile) {
+        if (payNowButton) payNowButton.style.display = 'none';
+        showMessage('Account found, but profile is not ready. Please contact the institute.');
+      } else if (profile.payment_status === 'paid') {
+        if (payNowButton) payNowButton.style.display = 'none';
+        showMessage('Login successful. Payment verified. Your course access is active.');
+      } else {
+        if (payNowButton) {
+          payNowButton.style.display = 'inline-block';
+          payNowButton.disabled = false;
+        }
+        showMessage('Login successful, but ₹49 payment is pending. Please complete payment for course access.');
+      }
     } catch (error) {
       showMessage(error.message);
     }
   });
 }
-
-const authMessage = document.querySelector('#auth-message');
-
-const payNowButton = document.getElementById('pay-now');
-
-let loginMode = false;
 
 if (payNowButton) {
   payNowButton.addEventListener('click', async () => {
@@ -185,34 +174,33 @@ if (payNowButton) {
         order_id: order.order_id,
 
         handler: async function (response) {
-  showMessage('Verifying your payment...');
+          showMessage('Verifying your payment...');
 
-  try {
-    const { data, error } =
-      await supabaseClient.functions.invoke('verify-payment', {
-        body: {
-          action: 'verify-payment',
-          order_id: response.razorpay_order_id,
-          payment_id: response.razorpay_payment_id,
-          signature: response.razorpay_signature
-        }
-      });
+          try {
+            const { data, error } =
+              await supabaseClient.functions.invoke('verify-payment', {
+                body: {
+                  action: 'verify-payment',
+                  order_id: response.razorpay_order_id,
+                  payment_id: response.razorpay_payment_id,
+                  signature: response.razorpay_signature
+                }
+              });
 
-    if (error) throw error;
+            if (error) throw error;
 
-    if (data?.success) {
-      showMessage('Payment successful! Your course access is activated.');
-      payNowButton.style.display = 'none';
-    } else {
-      showMessage(data?.error || 'Payment verification failed.');
-      payNowButton.disabled = false;
-    }
-
-  } catch (error) {
-    showMessage(error.message || 'Payment verification failed.');
-    payNowButton.disabled = false;
-  }
-},
+            if (data?.success) {
+              showMessage('Payment successful! Your course access is activated.');
+              payNowButton.style.display = 'none';
+            } else {
+              showMessage(data?.error || 'Payment verification failed.');
+              payNowButton.disabled = false;
+            }
+          } catch (error) {
+            showMessage(error.message || 'Payment verification failed.');
+            payNowButton.disabled = false;
+          }
+        },
 
         modal: {
           ondismiss: function () {
@@ -263,39 +251,28 @@ if (forgotPasswordButton) {
   });
 }
 
-// Password Recovery Handler
 supabaseClient.auth.onAuthStateChange((event, session) => {
   if (event === 'PASSWORD_RECOVERY') {
     const resetForm = document.getElementById('reset-password-form');
 
-    if (resetForm) {
-      resetForm.hidden = false;
-    }
-
+    if (resetForm) resetForm.hidden = false;
     if (signupForm) signupForm.hidden = true;
     if (loginForm) loginForm.hidden = true;
 
-    if (authTitle) {
-      authTitle.textContent = 'Create New Password';
-    }
+    if (authTitle) authTitle.textContent = 'Create New Password';
 
     showMessage('Please enter your new password.');
   }
 });
 
-// Update New Password
-const resetPasswordForm =
-  document.getElementById('reset-password-form');
+const resetPasswordForm = document.getElementById('reset-password-form');
 
 if (resetPasswordForm) {
   resetPasswordForm.addEventListener('submit', async (event) => {
     event.preventDefault();
 
-    const newPassword =
-      document.getElementById('new-password').value;
-
-    const confirmPassword =
-      document.getElementById('confirm-password').value;
+    const newPassword = document.getElementById('new-password').value;
+    const confirmPassword = document.getElementById('confirm-password').value;
 
     if (newPassword.length < 6) {
       showMessage('Password must be at least 6 characters.');
@@ -319,12 +296,8 @@ if (resetPasswordForm) {
       resetPasswordForm.hidden = true;
       showMessage('Password updated successfully. Please login.');
 
-      if (authTitle) {
-        authTitle.textContent = 'Student Login';
-      }
-
+      if (authTitle) authTitle.textContent = 'Student Login';
       if (loginForm) loginForm.hidden = false;
-
     } catch (error) {
       showMessage(error.message);
     }
