@@ -185,30 +185,34 @@ if (payNowButton) {
         order_id: order.order_id,
 
         handler: async function (response) {
-          showMessage('Verifying your payment...');
+  showMessage('Verifying your payment...');
 
-          const { data, error } =
-            await supabaseClient.functions.invoke('verify-payment', {
-              body: {
-                action: 'verify-payment',
-                order_id: response.razorpay_order_id,
-                payment_id: response.razorpay_payment_id,
-                signature: response.razorpay_signature
-              }
-            });
+  try {
+    const { data, error } =
+      await supabaseClient.functions.invoke('verify-payment', {
+        body: {
+          action: 'verify-payment',
+          order_id: response.razorpay_order_id,
+          payment_id: response.razorpay_payment_id,
+          signature: response.razorpay_signature
+        }
+      });
 
-          if (error) {
-            showMessage('Payment verification failed. Please contact the institute.');
-            return;
-          }
+    if (error) throw error;
 
-          if (data?.success) {
-            showMessage('Payment successful! Your course access is activated.');
-            payNowButton.style.display = 'none';
-          } else {
-            showMessage(data?.error || 'Payment verification failed.');
-          }
-        },
+    if (data?.success) {
+      showMessage('Payment successful! Your course access is activated.');
+      payNowButton.style.display = 'none';
+    } else {
+      showMessage(data?.error || 'Payment verification failed.');
+      payNowButton.disabled = false;
+    }
+
+  } catch (error) {
+    showMessage(error.message || 'Payment verification failed.');
+    payNowButton.disabled = false;
+  }
+},
 
         modal: {
           ondismiss: function () {
